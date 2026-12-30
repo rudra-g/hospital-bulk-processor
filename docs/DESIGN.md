@@ -78,5 +78,5 @@ So a small file overtakes a big one, but for less than 5 minutes. We uploaded 3 
 - There is no login, so that it is easy to try. Anyone can see the history, and resume or cancel a file that is not active yet. Do not upload real data.
 - One IP address can have 40 unfinished files, and everyone together 100. The live demo allows 10 for each address.
 - A create that arrives more than 20 minutes late would stay in the directory.
-- The logs keep visitors' IP addresses for 14 days, to count visitors and to find abuse. Anyone who can log in to Grafana can see them.
+- Visitors are told apart by IP address, so an office can count as one. The logs hold only a code for each address, not the address itself.
 - Old files stay in our database until someone runs `app/cleanup.py`. See the [server guide](DEPLOY.md).

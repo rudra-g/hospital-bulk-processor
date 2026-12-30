@@ -6,7 +6,7 @@ Upload CSV files of hospitals. This service creates every hospital through the P
 
 | Measured with the real directory | One call after another | This service, live |
 |---|---|---|
-| 20 hospitals, 1 file | 107 seconds | **9 seconds** |
+| 20 hospitals, 1 file | 107 seconds | **7 seconds** of processing |
 | 200 hospitals, 10 files at once | about 18 minutes (estimated) | **3 minutes 9 seconds** |
 
 The brief needs one file at a time. In real life many people upload at once, so this is built for that: people take turns, and small waiting files go before big ones. If a call fails or a part crashes, the work carries on by itself, without creating hospitals twice.
@@ -79,6 +79,8 @@ Also here: [running it on a server](docs/DEPLOY.md) and [sample files](samples/R
 ## Monitoring
 
 Grafana shows what is running, how fast, what failed and why, any problem right now, and how many people opened the page or used the API. Paste a batch ID there to follow one file.
+
+**See it live: https://status.paribus-takehome-rudraraj.duckdns.org** (view only: user `paribus`, password `paribus`)
 
 ![The monitoring dashboard](docs/dashboard.png)
 

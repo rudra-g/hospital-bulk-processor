@@ -1,3 +1,10 @@
+{
+	log {
+		# These lines contain visitors' IP addresses.
+		exclude http.log.error
+	}
+}
+
 {$SITE_ADDRESS} {
 	reverse_proxy api:8000
 }

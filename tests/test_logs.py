@@ -61,7 +61,8 @@ def test_visitors_can_be_counted(client, capsys):
     requests = [line for line in lines if '"event": "request"' in line]
     assert ['"via": "page"' in line for line in requests] == [True, True, False, False]
     assert all('"path": "/hospitals/bulk"' in line for line in requests)
-    assert all('"status": 200' in line and '"client": "' in line for line in requests)
+    assert all('"status": 200' in line and '"visitor": "' in line for line in requests)
+    assert "testclient" not in "".join(requests)  # the address
 
 
 def test_database_errors_do_not_contain_uploaded_data(client):

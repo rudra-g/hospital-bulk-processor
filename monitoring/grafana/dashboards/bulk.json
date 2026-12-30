@@ -263,7 +263,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(sum by (client) (count_over_time({service=\"api\"} |= `\"event\": \"request\"` |= `\"via\": \"page\"` |= `\"path\": \"/hospitals` | json client=\"client\" [$__range]))) or vector(0)",
+          "expr": "count(sum by (visitor) (count_over_time({service=\"api\"} |= `\"event\": \"request\"` |= `\"via\": \"page\"` |= `\"path\": \"/hospitals` | json visitor=\"visitor\" [$__range]))) or vector(0)",
           "legendFormat": "",
           "datasource": {
             "type": "loki",
@@ -320,7 +320,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(sum by (client) (count_over_time({service=\"api\"} |= `\"event\": \"request\"` |= `\"via\": \"direct\"` |= `\"path\": \"/hospitals` | json client=\"client\" [$__range]))) or vector(0)",
+          "expr": "count(sum by (visitor) (count_over_time({service=\"api\"} |= `\"event\": \"request\"` |= `\"via\": \"direct\"` |= `\"path\": \"/hospitals` | json visitor=\"visitor\" [$__range]))) or vector(0)",
           "legendFormat": "",
           "datasource": {
             "type": "loki",
@@ -1468,7 +1468,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count(sum by (client) (count_over_time({service=\"api\"} |= `\"event\": \"request\"` |= `\"via\": \"page\"` |= `\"path\": \"/hospitals` | json client=\"client\" [1d] offset -24h)))",
+          "expr": "count(sum by (visitor) (count_over_time({service=\"api\"} |= `\"event\": \"request\"` |= `\"via\": \"page\"` |= `\"path\": \"/hospitals` | json visitor=\"visitor\" [1d] offset -24h)))",
           "legendFormat": "Page visitors",
           "datasource": {
             "type": "loki",
@@ -1477,7 +1477,7 @@
         },
         {
           "refId": "B",
-          "expr": "count(sum by (client) (count_over_time({service=\"api\"} |= `\"event\": \"request\"` |= `\"via\": \"direct\"` |= `\"path\": \"/hospitals` | json client=\"client\" [1d] offset -24h)))",
+          "expr": "count(sum by (visitor) (count_over_time({service=\"api\"} |= `\"event\": \"request\"` |= `\"via\": \"direct\"` |= `\"path\": \"/hospitals` | json visitor=\"visitor\" [1d] offset -24h)))",
           "legendFormat": "API users",
           "datasource": {
             "type": "loki",

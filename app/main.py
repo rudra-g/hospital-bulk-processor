@@ -1,5 +1,6 @@
 """The web app. `python -m app.main` starts it in several processes."""
 
+import hashlib
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -37,6 +38,7 @@ KEEP_IDLE_CONNECTIONS_SECONDS = 130
 # A process that is only busy should not be replaced.
 PROCESS_MAY_BE_BUSY_SECONDS = 30
 HEALTH = "/health"
+VISITOR_CODE_BYTES = 8
 METHODS = {"GET", "HEAD", "POST", "DELETE", "OPTIONS"}
 
 
@@ -94,9 +96,16 @@ async def measure(request: Request, call_next):
                 path=request.url.path,
                 status=int(status),
                 seconds=round(seconds, SECONDS_DECIMALS),
-                client=client_address(request),
+                visitor=visitor_code(client_address(request)),
                 via="page" if sent_by_our_page(request) else "direct",
             )
+
+
+def visitor_code(address: str) -> str:
+    """The same for every request from one address, without giving the address away."""
+    # There are few enough addresses to try them all, so the code also needs a secret.
+    secret = settings.database_url.encode()[: hashlib.blake2b.MAX_KEY_SIZE]
+    return hashlib.blake2b(address.encode(), key=secret, digest_size=VISITOR_CODE_BYTES).hexdigest()
 
 
 def sent_by_our_page(request: Request) -> bool:
