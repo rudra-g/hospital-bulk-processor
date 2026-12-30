@@ -1,0 +1,7 @@
+{$SITE_ADDRESS} {
+	reverse_proxy api:8000
+}
+
+{$GRAFANA_ADDRESS} {
+	reverse_proxy grafana:3000
+}

@@ -1,0 +1,23 @@
+# Uses a fake directory, so nothing reaches the live one:
+#   docker compose -f docker-compose.yml -f compose.fake.yml up --build
+# Its own name gives it its own database, so fake batches never reach the live directory.
+name: hospital-bulk-processor-fake
+
+x-fake: &fake
+  environment:
+    HOSPITAL_API_URL: http://fake-directory:9000
+    MAX_CONCURRENT_CALLS: 200 # the fake directory can take it
+    FIRST_CREATES_PER_MINUTE: 100000 # no limit to find
+    MAX_CREATES_PER_MINUTE: 100000
+
+services:
+  api: *fake
+  worker: *fake
+  sweeper: *fake
+
+  fake-directory:
+    build:
+      context: .
+      target: fake-directory
+    ports:
+      - "127.0.0.1:9000:9000"

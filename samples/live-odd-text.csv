@@ -1,0 +1,8 @@
+name,address,phone
+TEST <b>Bold</b> & <script>alert(1)</script>,1 Markup Lane Goa,
+TEST Robert'); DROP TABLE hospitals;--,2 Quote Road Goa,
+"TEST ""Quoted"" Hospital","3 ""Inner"" Street, Goa",
+TEST அரசு மருத்துவமனை,4 அண்ணா சாலை சென்னை,044 5555 0304
+TEST مستشفى الأمل,5 شارع النور,+971 4 555 0305
+TEST 希望医院 🏥,6 人民路,+86 10 5555 0306
+TEST Formula Address,=1+1,

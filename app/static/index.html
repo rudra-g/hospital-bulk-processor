@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hospital uploads</title>
+    <link rel="icon" href="/static/icon.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Hospital uploads</h1>
+      <p>
+        Add hospitals from CSV files with the columns name, address and phone. Phone is optional.
+        <a href="/static/example.csv" download>Download an example</a>
+      </p>
+
+      <label id="drop">
+        <input id="files" type="file" accept=".csv,text/csv" multiple />
+        <strong>Choose CSV files</strong>
+        <span>or drop them here, several at once if you like. Nothing is created until you confirm.</span>
+      </label>
+
+      <a href="/docs">API docs</a>
+    </header>
+
+    <main>
+      <section id="now" hidden>
+        <div class="heading">
+          <h2>In progress</h2>
+          <button id="create-all" type="button" class="main" hidden></button>
+        </div>
+        <div id="now-list"></div>
+      </section>
+
+      <section>
+        <div class="heading"><h2>History</h2></div>
+        <div id="history-list"></div>
+        <p id="history-empty">Loading…</p>
+      </section>
+    </main>
+
+    <p id="announcer" role="status"></p>
+
+    <template id="upload">
+      <details class="upload">
+        <summary>
+          <span data-part="name"></span>
+          <span data-part="label"></span>
+          <time data-part="time"></time>
+        </summary>
+
+        <ol data-part="stages">
+          <li><i></i>Checked</li>
+          <li><i></i><span data-part="creating">Creating</span></li>
+          <li><i></i>Activating</li>
+          <li><i></i>Active</li>
+        </ol>
+        <div data-part="strip" aria-hidden="true"></div>
+
+        <p data-part="message"></p>
+        <p data-part="warning" hidden></p>
+        <p data-part="hint"></p>
+        <div data-part="actions"></div>
+
+        <details data-part="details">
+          <summary>Show every hospital</summary>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Row</th>
+                  <th scope="col">Hospital</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Directory ID</th>
+                </tr>
+              </thead>
+              <tbody data-part="rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <p data-part="reference" hidden>
+          Batch ID <span data-part="batch-id"></span>
+          <button data-part="copy" type="button" class="quiet">Copy</button>
+        </p>
+        <input data-part="corrections" type="file" accept=".csv,text/csv" hidden />
+      </details>
+    </template>
+  </body>
+</html>

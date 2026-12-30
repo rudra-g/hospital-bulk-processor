@@ -1,0 +1,148 @@
+apiVersion: 1
+
+# Set ALERT_WEBHOOK_URL in .env to receive alerts. They always show in Grafana.
+contactPoints:
+  - name: webhook
+    receivers:
+      - uid: webhook
+        type: webhook
+        settings:
+          url: $ALERT_WEBHOOK_URL
+
+policies:
+  - receiver: webhook
+    group_by: [alertname]
+    group_wait: 10s
+
+# Each query gives 1 when there is a problem. The web app counts as down unless it answers its own
+# health check, because its metrics come from another process that may still be fine.
+groups:
+  - name: bulk
+    folder: Alerts
+    interval: 30s
+    rules:
+      - uid: app-down
+        title: App down
+        condition: problem
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "{{ $labels.job }} is not responding."
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                label_replace(absent(increase(http_request_seconds_count{route="/health",status="200"}[1m]) > 0), "job", "api", "", "") or label_replace(absent(up{job="worker"} == 1), "job", "worker", "", "") or label_replace(absent(up{job="sweeper"} == 1), "job", "sweeper", "", "") or label_replace(count(up{job="worker"} == 1) < bool on() max(workers_expected) > 0, "job", "one of the workers", "", "")
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: queue-stuck
+        title: Queue stuck
+        condition: problem
+        for: 3m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: Hospitals are waiting, but none have been sent to the directory for 5 minutes.
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                rows_waiting{job="sweeper"} > bool 0 and on() (sum(increase(directory_request_seconds_count{operation="create"}[5m])) or vector(0)) == 0
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: sweeper-failing
+        title: Sweeper failing
+        condition: problem
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: Lost work has not been fully checked for 2 minutes.
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                time() - last_good_sweep_timestamp_seconds{job="sweeper"} > bool 120
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: directory-failing
+        title: Directory failing
+        condition: problem
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: More than half of the calls to the hospital directory are failing.
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                (sum(increase(directory_request_seconds_count{outcome=~"5..|403|429|timeout|failed"}[5m])) > 5) / sum(increase(directory_request_seconds_count[5m])) > bool 0.5
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+      - uid: disk-full
+        title: Disk nearly full
+        condition: problem
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: Less than 10% of the disk is free.
+        data:
+          - refId: value
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              instant: true
+              expr: >-
+                node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes < bool 0.1
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }

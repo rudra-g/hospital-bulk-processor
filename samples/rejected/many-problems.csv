@@ -1,0 +1,6 @@
+name,address,phone
+TEST Good,1 Main Road,555-0101
+,2 Main Road,
+TEST No Address,,
+,,nope
+TEST Good,1 Main Road,555-0101

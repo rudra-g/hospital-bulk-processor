@@ -1,0 +1,46 @@
+# Adds what a public server needs. See docs/DEPLOY.md.
+#   docker compose -f docker-compose.yml -f compose.server.yml up --build -d
+# Keeps logs from filling the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  caddy:
+    logging: *logging
+    image: caddy:2.10-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
+      GRAFANA_ADDRESS: ${GRAFANA_ADDRESS:?Set GRAFANA_ADDRESS in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+
+  # Server metrics, such as free disk space.
+  node-exporter:
+    logging: *logging
+    image: prom/node-exporter:v1.9.1
+    command: --path.rootfs=/host
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    restart: unless-stopped
+
+  # Refuse to start without passwords. The defaults are only for a computer of your own.
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env}
+      GF_SERVER_ROOT_URL: https://${GRAFANA_ADDRESS}
+
+volumes:
+  caddy-data:

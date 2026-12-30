@@ -1,0 +1,4 @@
+name,address,phone
+TEST Words,1 Main Road,call reception
+TEST Too Short,2 Main Road,12
+TEST NA,3 Main Road,N/A
