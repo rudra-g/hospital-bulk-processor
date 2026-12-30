@@ -26,7 +26,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "min": 0,
           "decimals": 0,
           "noValue": "Unknown",
@@ -81,7 +81,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "min": 0,
           "decimals": 0,
           "noValue": "Unknown",
@@ -136,7 +136,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "min": 0,
           "decimals": 0,
           "noValue": "0",
@@ -235,7 +235,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "min": 0,
           "decimals": 0,
           "noValue": "0",
@@ -292,7 +292,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "min": 0,
           "decimals": 0,
           "noValue": "0",
@@ -349,7 +349,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "min": 0,
           "decimals": 0,
           "noValue": "0",
@@ -406,7 +406,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "locale",
           "min": 0,
           "decimals": 0,
           "noValue": "0",
