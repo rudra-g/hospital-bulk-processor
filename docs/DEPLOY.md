@@ -84,5 +84,6 @@ Nothing runs this for you. Both commands look at finished batches older than 30 
 ## Update it
 
     git pull && docker compose up --build -d
+    docker compose restart loki alloy prometheus grafana   # they read their settings only at the start
 
 Workers get 45 seconds to finish what they are doing. Anything still unfinished is picked up again afterwards.

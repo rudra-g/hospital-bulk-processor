@@ -17,11 +17,11 @@ from sqlalchemy import text
 from starlette.exceptions import HTTPException
 
 from app import api, metrics
-from app.config import get_settings
+from app.config import SECONDS_DECIMALS, get_settings
 from app.db import DATABASE_DOWN, engine
 from app.directory import directory
 from app.errors import STATUS, ApiError, Code, ErrorReply, Problem, problem
-from app.limits import BodyLimit
+from app.limits import BodyLimit, client_address
 from app.logs import configure_logs
 
 settings = get_settings()
@@ -36,6 +36,7 @@ PORT = 8000
 KEEP_IDLE_CONNECTIONS_SECONDS = 130
 # A process that is only busy should not be replaced.
 PROCESS_MAY_BE_BUSY_SECONDS = 30
+HEALTH = "/health"
 METHODS = {"GET", "HEAD", "POST", "DELETE", "OPTIONS"}
 
 
@@ -79,11 +80,29 @@ async def measure(request: Request, call_next):
         status = response.status_code
         return response
     finally:
+        seconds = time.monotonic() - started
         # The route's pattern, not the real path, or every batch would become its own series.
         route = getattr(request.scope.get("route"), "path", "unknown")
         # Clients can invent methods, and each would become its own series too.
         method = request.method if request.method in METHODS else "other"
-        metrics.HTTP_SECONDS.labels(method, route, int(status)).observe(time.monotonic() - started)
+        metrics.HTTP_SECONDS.labels(method, route, int(status)).observe(seconds)
+        if route != HEALTH:  # Docker asks every few seconds
+            write = log.error if status >= HTTPStatus.INTERNAL_SERVER_ERROR else log.info
+            write(
+                "request",
+                method=method,
+                path=request.url.path,
+                status=int(status),
+                seconds=round(seconds, SECONDS_DECIMALS),
+                client=client_address(request),
+                via="page" if sent_by_our_page(request) else "direct",
+            )
+
+
+def sent_by_our_page(request: Request) -> bool:
+    """Browsers say which page a request comes from. Scripts, and /docs, do not name our page."""
+    page = request.headers.get("referer", "").partition("?")[0]
+    return page.endswith(f"//{request.url.netloc}/")
 
 
 @app.get("/", include_in_schema=False)
@@ -103,9 +122,9 @@ def ping_postgres() -> None:
         connection.execute(text("SELECT 1"))
 
 
-@app.head("/health", include_in_schema=False)  # some uptime checkers use it
+@app.head(HEALTH, include_in_schema=False)  # some uptime checkers use it
 @app.get(
-    "/health",
+    HEALTH,
     summary="Check the service",
     tags=["health"],
     responses={HTTPStatus.SERVICE_UNAVAILABLE: {"model": Health}},
@@ -167,6 +186,7 @@ def main() -> None:
         port=PORT,
         workers=settings.web_processes,
         log_config=None,  # keeps our JSON logs
+        access_log=False,  # `measure` logs every request, and says more
         timeout_keep_alive=KEEP_IDLE_CONNECTIONS_SECONDS,
         timeout_worker_healthcheck=PROCESS_MAY_BE_BUSY_SECONDS,
     )

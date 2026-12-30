@@ -46,6 +46,31 @@ groups:
               expression: value
               conditions:
                 - evaluator: { type: gt, params: [0] }
+      - uid: app-errors
+        title: App errors
+        condition: problem
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast # Loki being down is not an error of the web app
+        annotations:
+          summary: The web app answered with an error of its own in the last 5 minutes.
+        data:
+          - refId: value
+            datasourceUid: loki
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: value
+              queryType: instant
+              expr: >-
+                sum(count_over_time({service="api"} |= `"event": "request"` |= `"status": 500` [5m]))
+          - refId: problem
+            datasourceUid: __expr__
+            model:
+              refId: problem
+              type: threshold
+              expression: value
+              conditions:
+                - evaluator: { type: gt, params: [0] }
       - uid: queue-stuck
         title: Queue stuck
         condition: problem
@@ -53,7 +78,7 @@ groups:
         noDataState: OK
         execErrState: Error
         annotations:
-          summary: Hospitals are waiting, but none have been sent to the directory for 5 minutes.
+          summary: Hospitals are waiting, but we have not called the directory for 5 minutes.
         data:
           - refId: value
             datasourceUid: prometheus
@@ -62,7 +87,7 @@ groups:
               refId: value
               instant: true
               expr: >-
-                rows_waiting{job="sweeper"} > bool 0 and on() (sum(increase(directory_request_seconds_count{operation="create"}[5m])) or vector(0)) == 0
+                rows_waiting{job="sweeper"} > bool 0 and on() (sum(increase(directory_request_seconds_count[5m])) or vector(0)) == 0
           - refId: problem
             datasourceUid: __expr__
             model:
@@ -78,7 +103,7 @@ groups:
         noDataState: OK
         execErrState: Error
         annotations:
-          summary: Lost work has not been fully checked for 2 minutes.
+          summary: Nobody has looked for work left behind by crashed workers for 2 minutes.
         data:
           - refId: value
             datasourceUid: prometheus
@@ -103,7 +128,7 @@ groups:
         noDataState: OK
         execErrState: Error
         annotations:
-          summary: More than half of the calls to the hospital directory are failing.
+          summary: The hospital directory refuses or fails more than half of our calls.
         data:
           - refId: value
             datasourceUid: prometheus

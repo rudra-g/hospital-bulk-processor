@@ -3,7 +3,10 @@ import logging
 
 import pytest
 import structlog
+from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
 
+from app.db import engine
 from app.logs import configure_logs
 
 
@@ -41,3 +44,29 @@ def test_exceptions_stay_on_one_line(capsys):
 
     (line,) = capsys.readouterr().out.splitlines()
     assert "ValueError: broken" in json.loads(line)["exception"]
+
+
+def test_visitors_can_be_counted(client, capsys):
+    """The dashboard searches the logs for exactly these texts."""
+    configure_logs("INFO")
+
+    our_page = str(client.base_url.join("/"))
+    client.get("/hospitals/bulk", headers={"Referer": our_page})
+    client.get("/hospitals/bulk", headers={"Referer": f"{our_page}?utm_source=mail"})
+    client.get("/hospitals/bulk")
+    client.get("/hospitals/bulk", headers={"Referer": "https://example.com/"})
+    client.get("/health")
+
+    lines = capsys.readouterr().out.splitlines()
+    requests = [line for line in lines if '"event": "request"' in line]
+    assert ['"via": "page"' in line for line in requests] == [True, True, False, False]
+    assert all('"path": "/hospitals/bulk"' in line for line in requests)
+    assert all('"status": 200' in line and '"client": "' in line for line in requests)
+
+
+def test_database_errors_do_not_contain_uploaded_data(client):
+    with engine().connect() as connection, pytest.raises(ProgrammingError) as error:
+        connection.execute(text("SELECT :name FROM missing_table"), {"name": "Secret Hospital"})
+
+    assert "missing_table" in str(error.value)
+    assert "Secret Hospital" not in str(error.value)

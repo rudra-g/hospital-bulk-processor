@@ -1,5 +1,8 @@
 """Numbers for Prometheus. Each service has its own port for them, which is never public.
 
+Prometheus is for speeds and alerts. It estimates, and misses the first event of each kind. So the
+dashboard counts what must be exact, such as visitors and failures, in the logs instead.
+
 Never use batch_id as a label. Prometheus keeps one series per value, so it would grow forever.
 """
 
@@ -38,10 +41,8 @@ BATCHES = Counter("batches_finished_total", "Batches that ended, by result", ["s
 BATCH_SECONDS = Histogram(
     "batch_seconds",
     "Time from the start of the latest run to its result",
-    buckets=(5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600),
+    buckets=(5, 6, 7, 8, 9, 10, 12, 15, 20, 30, 45, 60, 90, 120, 300, 600, 1800, 3600),
 )
-RETRIES = Counter("retries_total", "Retries planned, by reason", ["code"])
-RECOVERED = Counter("work_recovered_total", "Work taken over from a worker that died")
 WAITING_ROWS = _gauge("rows_waiting", "Rows not created yet")
 UNFINISHED_BATCHES = _gauge("batches_unfinished", "Batches still in progress")
 

@@ -489,7 +489,6 @@ def recover(batch_id: UUID) -> None:
         for work in (batch, *batch.rows):
             if work.was_abandoned:
                 work.release()
-                metrics.RECOVERED.inc()
                 number = None if work is batch else work.number
                 log.warning("work_recovered", batch_id=str(batch.id), row=number)
                 if work is not batch:
@@ -503,6 +502,9 @@ def recover(batch_id: UUID) -> None:
             for row in batch.rows:
                 if row.status == RowStatus.PENDING:
                     row.status, row.error = RowStatus.FAILED, _dump(why)
+                    log.warning(
+                        "row_failed", batch_id=str(batch.id), code=why.code, tries=row.tries
+                    )
             # Creates that are still running may finish. The last one ends the batch.
             _advance(batch)
         elif batch.claim_token is None and not _any(batch, RowStatus.CREATING):
@@ -591,8 +593,7 @@ def _is_due(work: type[Batch] | type[BatchRow]) -> ColumnElement[bool]:
 def _retry(work: Batch | BatchRow, why: Problem) -> None:
     delay = get_settings().retry_delays_seconds[work.tries - 1]
     work.next_try_at = now() + timedelta(seconds=delay)
-    metrics.RETRIES.labels(why.code).inc()
-    log.info("retry_planned", code=why.code, tries=work.tries, delay=delay)
+    log.warning("retry_planned", code=why.code, tries=work.tries, delay=delay)
 
 
 def _refuse_if_full(client: str | None) -> None:

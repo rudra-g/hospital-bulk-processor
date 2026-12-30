@@ -50,6 +50,8 @@ So a small file overtakes a big one, but for less than 5 minutes. We uploaded 3 
 
 **A crash loses nothing.** A worker holds a row for at most 75 seconds. After that, another one may take it, and a late answer from the first is ignored.
 
+**Exact counts come from the logs, speeds from Prometheus.** Prometheus estimates between its samples, and misses the first event of each kind. That is fine for a speed, but not for counting visitors, failures or rescued work.
+
 **Three ways to wait.** `auto` answers after a minute at most, `sync` when the file is done, and `async` at once. All three return the same report.
 
 **A finished file returns `200`, even if some rows failed.** The request worked, and the report says what happened to each hospital. An error code would make some programs upload the file again.
@@ -65,6 +67,7 @@ So a small file overtakes a big one, but for less than 5 minutes. We uploaded 3 
 | A worker | Its rows are picked up again after 75 to 85 seconds |
 | The web app | Files carry on, and progress is back when it returns |
 | Postgres | Uploads get a `503`, and work continues when it returns |
+| The whole server | It starts again and carries on by itself. After a hard reset, 100 hospitals were done 101 seconds after their upload |
 | The directory, for almost 9 minutes | We retry until it works |
 | The directory, for longer | The rows fail, and can be resumed |
 
@@ -73,6 +76,7 @@ So a small file overtakes a big one, but for less than 5 minutes. We uploaded 3 
 - The directory is the bottleneck, at about one hospital a second. Our side can do about 150.
 - Everything runs on one server with one Postgres.
 - There is no login, so that it is easy to try. Anyone can see the history, and resume or cancel a file that is not active yet. Do not upload real data.
-- One IP address can have 40 unfinished files, and everyone together 100.
+- One IP address can have 40 unfinished files, and everyone together 100. The live demo allows 10 for each address.
 - A create that arrives more than 20 minutes late would stay in the directory.
+- The logs keep visitors' IP addresses for 14 days, to count visitors and to find abuse. Anyone who can log in to Grafana can see them.
 - Old files stay in our database until someone runs `app/cleanup.py`. See the [server guide](DEPLOY.md).

@@ -1,10 +1,23 @@
 # Hospital Bulk Processor
 
+**Try it: https://paribus-takehome-rudraraj.duckdns.org** ([every endpoint](https://paribus-takehome-rudraraj.duckdns.org/docs)). It creates hospitals in the real directory, and takes up to 10 files at a time from each person.
+
 Upload CSV files of hospitals. This service creates every hospital through the Paribus Hospital Directory API, activates each file as one batch, and tells you in plain English what happened.
 
-Many people can upload at the same time. If a call fails or a part crashes, the work carries on by itself, without creating hospitals twice.
+| Measured with the real directory | One call after another | This service, live |
+|---|---|---|
+| 20 hospitals, 1 file | 107 seconds | **9 seconds** |
+| 200 hospitals, 10 files at once | about 18 minutes (estimated) | **3 minutes 9 seconds** |
+
+The brief needs one file at a time. In real life many people upload at once, so this is built for that: people take turns, and small waiting files go before big ones. If a call fails or a part crashes, the work carries on by itself, without creating hospitals twice.
+
+**Tested with a power cut:** we hard-reset the live server 10 seconds into uploading 100 hospitals. It came back by itself and finished all five files within 101 seconds of the upload. Every hospital existed exactly once.
 
 ![Three files being processed at the same time](docs/page.png)
+
+If a file has mistakes, nothing is created, and each row says what to fix:
+
+![A rejected file, with what to fix in each row](docs/errors.png)
 
 ## Run it
 
@@ -65,7 +78,7 @@ Also here: [running it on a server](docs/DEPLOY.md) and [sample files](samples/R
 
 ## Monitoring
 
-Grafana shows what is running, how fast, and what failed. Paste a batch ID there to see its logs.
+Grafana shows what is running, how fast, what failed and why, any problem right now, and how many people opened the page or used the API. Paste a batch ID there to follow one file.
 
 ![The monitoring dashboard](docs/dashboard.png)
 

@@ -176,6 +176,7 @@ def engine() -> Engine:
     return create_engine(
         get_settings().database_url,
         pool_pre_ping=True,
+        hide_parameters=True,  # or errors would put uploaded data in the logs
         # They stay open, because reopening them is slow when many users arrive at once.
         pool_size=CONNECTIONS_PER_PROCESS,
         max_overflow=0,
