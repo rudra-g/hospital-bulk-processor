@@ -80,7 +80,7 @@ Also here: [running it on a server](docs/DEPLOY.md) and [sample files](samples/R
 
 Grafana shows what is running, how fast, what failed and why, any problem right now, and how many people opened the page or used the API. Paste a batch ID there to follow one file.
 
-**See it live: https://status.paribus-takehome-rudraraj.duckdns.org** (view only: user `paribus`, password `paribus`)
+**See it live: https://status.paribus-takehome-rudraraj.duckdns.org** (ask me for the view-only login)
 
 ![The monitoring dashboard](docs/dashboard.png)
 
